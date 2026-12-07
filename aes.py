@@ -186,12 +186,13 @@ def key_expansion(key_bytes):
 # ---------------------------------------------------------------- input validation / padding
 def parse_key(key_text):
     """Accept 16 text characters OR 32 hex digits. Returns 16 key bytes."""
-    key_text = key_text.strip()
-    if key_text == "":
+    if key_text.strip() == "":
         raise ValueError("The key is empty. Enter 16 characters or 32 hex digits.")
-    is_hex = all(ch in "0123456789abcdefABCDEF" for ch in key_text)
-    if len(key_text) == 32 and is_hex:
-        return list(bytes.fromhex(key_text))
+    hex_candidate = key_text.strip()
+    is_hex = all(ch in "0123456789abcdefABCDEF" for ch in hex_candidate)
+    if len(hex_candidate) == 32 and is_hex:
+        return list(bytes.fromhex(hex_candidate))
+    # A text key is used exactly as typed (spaces at the ends are real key bytes).
     key_bytes = list(key_text.encode("utf-8"))
     if len(key_bytes) != 16:
         raise ValueError("Invalid AES-128 key: it has %d bytes. Use exactly 16 characters "
@@ -216,7 +217,7 @@ def unpad_pkcs7(data):
 
 
 def parse_ciphertext_hex(text):
-    text = text.replace(" ", "").replace("\n", "")
+    text = "".join(text.split())
     if text == "":
         raise ValueError("The ciphertext is empty. Paste the hex ciphertext to decrypt.")
     if not all(ch in "0123456789abcdefABCDEF" for ch in text):

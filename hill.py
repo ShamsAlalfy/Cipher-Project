@@ -14,7 +14,7 @@ PAD_LETTER = "X"
 # ---------------------------------------------------------------- text <-> numbers
 def clean_text(text):
     """Keep only letters, uppercase."""
-    return "".join(ch for ch in text.upper() if ch in ALPHABET)
+    return "".join(ch.upper() for ch in text if ch.isascii() and ch.upper() in ALPHABET)
 
 
 def text_to_numbers(text):
@@ -187,7 +187,7 @@ def encrypt(text, raw_matrix):
     blocks = process_all_blocks(matrix, numbers)
     result_numbers = [n for b in blocks for n in b["result"]]
     return {"mode": "encrypt", "matrix": matrix, "size": size, "original": text,
-            "cleaned": cleaned, "removed": len(text.strip()) - len(cleaned),
+            "cleaned": cleaned, "removed": len(text) - len(cleaned),
             "padded": padded, "pad_count": pad_count, "numbers": numbers,
             "blocks": blocks, "result_numbers": result_numbers,
             "output": numbers_to_text(result_numbers), "key_info": inverse_info}
@@ -205,6 +205,6 @@ def decrypt(text, raw_matrix):
     blocks = process_all_blocks(key_info["inverse"], numbers)
     result_numbers = [n for b in blocks for n in b["result"]]
     return {"mode": "decrypt", "matrix": matrix, "size": size, "original": text,
-            "cleaned": cleaned, "removed": len(text.strip()) - len(cleaned),
+            "cleaned": cleaned, "removed": len(text) - len(cleaned),
             "numbers": numbers, "blocks": blocks, "result_numbers": result_numbers,
             "output": numbers_to_text(result_numbers), "key_info": key_info}
