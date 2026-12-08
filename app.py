@@ -7,33 +7,46 @@ import streamlit.components.v1 as components
 import aes
 import hill
 
-st.set_page_config(page_title="Cipher Lab", page_icon="🔐", layout="wide")
+st.set_page_config(page_title="Cipher Lab", layout="wide")
 
 # ---------------------------------------------------------------- style (no blank lines inside!)
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&family=Fira+Code:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
 :root{--bg:#0B0D1C;--glass:rgba(255,255,255,.04);--edge:rgba(255,255,255,.1);--violet:#8A6CFF;--aqua:#3BE8D0;--amber:#FFC463;--text:#ECEEFF;--muted:#A9AFDB;--mono:'Fira Code',ui-monospace,Consolas,monospace;}
-.stApp{background:radial-gradient(900px 500px at 8% -5%,rgba(138,108,255,.22),transparent 60%),radial-gradient(800px 460px at 100% 8%,rgba(59,232,208,.13),transparent 60%),var(--bg);color:var(--text);font-family:'Manrope',system-ui,sans-serif;}
+.stApp{background:var(--bg);color:var(--text);font-family:'Manrope',system-ui,sans-serif;line-height:1.55;}
 [data-testid="stHeader"]{background:transparent;}
-.block-container{max-width:1100px;padding-top:1.2rem;padding-bottom:5rem;}
+.block-container{max-width:1080px;padding-top:2rem;padding-bottom:5rem;}
 html,body,.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{color-scheme:dark;background-color:#0B0D1C;}
 .stMarkdown,[data-testid="stMarkdownContainer"],.stMarkdown p,.stMarkdown li,[data-testid="stWidgetLabel"],[data-testid="stWidgetLabel"] *,label,label *{color:var(--text)!important;}
+[data-testid="stWidgetLabel"] p{font-size:.88rem;font-weight:600;}
 [data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] *{color:var(--muted)!important;}
-[data-testid="stAlert"]{background:rgba(255,122,168,.12)!important;border:1px solid rgba(255,122,168,.55);border-radius:14px;}
-[data-testid="stAlert"] *{color:#FFD3E1!important;}
-.sec{display:flex;align-items:center;gap:.7rem;font-family:'Unbounded',sans-serif;font-weight:500;font-size:.98rem;margin:1.6rem 0 .7rem;}
-.sec b{width:1.7rem;height:1.7rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--bg);background:linear-gradient(135deg,var(--aqua),var(--violet));}
-div[role="radiogroup"]{gap:.5rem;flex-wrap:wrap;}
-div[role="radiogroup"] label{background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:.6rem 1.1rem;cursor:pointer;transition:all .2s;}
-div[role="radiogroup"] label:hover{border-color:var(--violet);}
-div[role="radiogroup"] label:has(input:checked){border-color:var(--aqua);background:linear-gradient(135deg,rgba(138,108,255,.3),rgba(59,232,208,.16));box-shadow:0 0 22px rgba(138,108,255,.35);}
+[data-testid="stAlert"]{background:rgba(255,122,168,.12)!important;border:1px solid rgba(255,122,168,.55);border-radius:6px;}
+[data-testid="stAlert"] *{color:#FFD3E1!important;background:transparent!important;}
+.sec{font-weight:700;font-size:1.1rem;margin:2.4rem 0 1rem;padding-top:1.1rem;border-top:1px solid var(--edge);}
+.lbl{font-size:.8rem;font-weight:600;color:var(--muted);margin:1.6rem 0 .5rem;}
+div[role="radiogroup"]{gap:10px;flex-wrap:wrap;}
+div[role="radiogroup"] label{background:transparent;border:1px solid var(--edge);margin:0;border-radius:12px!important;padding:.65rem 1.3rem;cursor:pointer;transition:background .3s ease,border-color .3s ease,color .3s ease,transform .25s ease,box-shadow .3s ease;}
+div[role="radiogroup"] label:first-of-type{border-radius:12px!important;}
+div[role="radiogroup"] label:last-of-type{border-radius:12px!important;}
+div[role="radiogroup"] label:hover{background:var(--glass);border-color:var(--aqua);transform:translateY(-2px);}
+div[role="radiogroup"] label:has(input:checked){background:linear-gradient(135deg,#00F5FF,#A855F7);border-color:transparent;box-shadow:0 0 18px rgba(168,85,247,.25);transform:translateY(-1px);}
+div[role="radiogroup"] label:has(input:checked) *{color:#0B0D1C!important;font-weight:700;}
 div[role="radiogroup"] label > div:first-child{display:none;}
-[data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"]{background:#151834!important;border-color:var(--edge)!important;border-radius:13px!important;}
-[data-baseweb="input"]:focus-within,[data-baseweb="textarea"]:focus-within{border-color:var(--violet)!important;box-shadow:0 0 0 3px rgba(138,108,255,.3)!important;}
+div[role="radiogroup"] label:has(input:focus-visible){outline:2px solid var(--aqua);outline-offset:3px;}
+[class*="st-key-stage_"] div[role="radiogroup"]{gap:.1rem 1rem;}
+[class*="st-key-stage_"] div[role="radiogroup"] label{border:none;border-bottom:2px solid transparent;border-radius:0!important;margin:0;padding:.4rem .1rem;}
+[class*="st-key-stage_"] div[role="radiogroup"] label *{color:var(--muted)!important;font-size:.88rem;}
+[class*="st-key-stage_"] div[role="radiogroup"] label:hover{background:transparent;border-bottom-color:var(--edge);}
+[class*="st-key-stage_"] div[role="radiogroup"] label:has(input:checked){background:transparent;border-bottom-color:var(--violet);}
+[class*="st-key-stage_"] div[role="radiogroup"] label:has(input:checked) *{color:var(--text)!important;font-weight:700;}
+[data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"]{background:#151834!important;border-color:var(--edge)!important;border-radius:6px!important;}
+[data-baseweb="input"]:focus-within,[data-baseweb="textarea"]:focus-within{border-color:var(--violet)!important;box-shadow:0 0 0 1px var(--violet)!important;}
 input,textarea{background:transparent!important;color:#ECEEFF!important;-webkit-text-fill-color:#ECEEFF!important;caret-color:var(--aqua)!important;font-family:var(--mono)!important;}
+textarea{font-size:.92rem!important;line-height:1.55!important;}
+[data-testid="stNumberInput"] input{text-align:center;}
 input::placeholder,textarea::placeholder{color:#7b82b5!important;-webkit-text-fill-color:#7b82b5!important;opacity:1!important;}
-div[data-baseweb="select"]>div{background:#151834!important;border-radius:13px;border:1px solid var(--edge)!important;}
+div[data-baseweb="select"]>div{background:#151834!important;border-radius:6px;border:1px solid var(--edge)!important;}
 div[data-baseweb="select"] *{color:#ECEEFF!important;-webkit-text-fill-color:#ECEEFF!important;}
 div[data-baseweb="select"] svg{fill:#ECEEFF!important;}
 div[data-baseweb="popover"],div[data-baseweb="popover"] > div,div[data-baseweb="popover"] ul{background:#151834!important;}
@@ -41,41 +54,51 @@ div[data-baseweb="popover"] li,div[data-baseweb="popover"] li *{background:#1518
 div[data-baseweb="popover"] li:hover,div[data-baseweb="popover"] li[aria-selected="true"]{background:#232857!important;}
 [data-testid="stNumberInput"] button{background:#1d2142!important;color:#ECEEFF!important;border-color:var(--edge)!important;}
 [data-testid="stNumberInput"] button svg{fill:#ECEEFF!important;}
-.stButton>button,[data-testid="stFormSubmitButton"]>button{background:linear-gradient(120deg,var(--violet),var(--aqua));border:none;border-radius:999px;padding:.65rem 2.4rem;transition:all .2s;box-shadow:0 0 24px rgba(138,108,255,.4);}
-.stButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover{transform:translateY(-2px);box-shadow:0 0 36px rgba(59,232,208,.5);}
+.stButton>button,[data-testid="stFormSubmitButton"]>button{background:var(--violet);border:1px solid var(--violet);border-radius:6px;padding:.6rem 2rem;transition:background .15s,border-color .15s;box-shadow:none;}
+.stButton>button:hover,[data-testid="stFormSubmitButton"]>button:hover{background:var(--aqua);border-color:var(--aqua);}
+.stButton>button:focus-visible,[data-testid="stFormSubmitButton"]>button:focus-visible{outline:2px solid var(--aqua);outline-offset:2px;}
 .stButton>button *,[data-testid="stFormSubmitButton"]>button *{color:#0B0D1C!important;font-weight:700;}
-[data-testid="stCode"] pre{background:var(--glass)!important;border:1px solid rgba(59,232,208,.45);border-radius:14px;}
+[data-testid="stCode"] pre{background:var(--glass)!important;border:1px solid rgba(59,232,208,.45);border-radius:6px;}
 [data-testid="stCode"] code,[data-testid="stCode"] code *{color:var(--aqua)!important;font-family:var(--mono)!important;background:transparent!important;}
 [data-testid="stForm"]{border:none!important;padding:0!important;background:transparent!important;}
-.chip.ok{background:rgba(59,232,208,.12);border-color:rgba(59,232,208,.55);color:var(--aqua);}
-.result{background:var(--glass);border:1px solid var(--edge);border-left:3px solid var(--aqua);border-radius:20px;padding:1.2rem 1.4rem;box-shadow:0 0 40px rgba(138,108,255,.18);}
-.chip{display:inline-block;margin:.5rem .4rem .3rem 0;background:rgba(138,108,255,.14);border:1px solid rgba(138,108,255,.45);color:#CFC4FF;border-radius:999px;padding:.15rem .75rem;font-family:var(--mono);font-size:.8rem;}
-.cap{font-size:.8rem;color:var(--muted);margin-bottom:.3rem;}
-.mono{font-family:var(--mono);overflow-wrap:anywhere;}
+label[data-testid="stRadioOption"] > div > div:first-child{display:none;}
+[data-testid="stTextAreaRootElement"],[data-testid="stTextInputRootElement"],[data-testid="stNumberInputContainer"],.react-aria-ComboBox [role="group"]{background:#151834!important;border:1px solid var(--edge)!important;border-radius:6px!important;}
+[data-testid="stTextAreaRootElement"]:focus-within,[data-testid="stTextInputRootElement"]:focus-within,[data-testid="stNumberInputContainer"]:focus-within,.react-aria-ComboBox [role="group"]:focus-within{border-color:var(--violet)!important;box-shadow:0 0 0 1px var(--violet)!important;}
+[data-testid="stNumberInputContainer"] button{background:#1d2142!important;color:#ECEEFF!important;border-color:var(--edge)!important;}
+[role="listbox"],[role="listbox"] [role="option"]{background:#151834!important;color:#ECEEFF!important;}
+[role="listbox"] [role="option"]:hover,[role="listbox"] [role="option"][aria-selected="true"],[role="listbox"] [role="option"][data-focused="true"]{background:#232857!important;}
+.result{background:var(--glass);border:1px solid var(--edge);border-left:3px solid var(--aqua);border-radius:6px;padding:1.1rem 1.3rem;margin-bottom:.4rem;}
+.meta{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;margin:0 0 1rem;font-family:var(--mono);font-size:.78rem;color:var(--muted);}
+.meta .ok{color:var(--aqua);}
+.meta .bad{color:var(--amber);}
+.chip{display:inline-block;margin:0 .3rem .35rem 0;border:1px solid var(--edge);color:#CFC4FF;border-radius:4px;padding:.1rem .5rem;font-family:var(--mono);font-size:.8rem;}
+.cap{font-size:.78rem;color:var(--muted);margin-bottom:.35rem;}
+.mono{font-family:var(--mono);font-size:.9rem;overflow-wrap:anywhere;}
 .mod{color:var(--amber);}
-.timeline{margin:1rem 0 1rem 1rem;padding-left:2.2rem;border-left:2px solid var(--violet);}
-.node{position:relative;margin-bottom:1.1rem;}
-.badge{position:absolute;left:-3.3rem;top:.5rem;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--bg);border:2px solid var(--violet);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.8rem;box-shadow:0 0 14px rgba(138,108,255,.5);}
-.card{background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:.95rem 1.15rem;}
-.card:hover{border-color:rgba(138,108,255,.7);}
-.ttl{font-weight:700;}
-.note{color:var(--muted);font-size:.9rem;margin:.15rem 0 .75rem;}
-.round{display:inline-block;margin-top:1.4rem;background:linear-gradient(120deg,var(--violet),#6d8bff);color:#0B0D1C!important;font-weight:700;border-radius:999px;padding:.35rem 1.1rem;}
-.round.final{background:linear-gradient(120deg,var(--aqua),#7CF3A8);}
-.row{display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start;}
-.grid{display:inline-grid;grid-template-columns:repeat(4,2.6rem);gap:.35rem;}
-.cell{height:2.4rem;border-radius:10px;background:#10132b;border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.9rem;}
-.cell.changed{background:linear-gradient(135deg,var(--amber),#FF9F6B);color:#0B0D1C!important;border-color:transparent;box-shadow:0 0 14px rgba(255,196,99,.4);animation:pop .5s ease both;}
-.cell.keycell{border-color:rgba(138,108,255,.7);color:#CFC4FF;}
-@keyframes pop{0%{transform:scale(.6);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
-table.keys{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.82rem;}
-table.keys th,table.keys td{border-bottom:1px solid var(--edge);padding:.4rem .55rem;text-align:left;white-space:nowrap;}
-table.keys th{color:var(--aqua);}
-.eq{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;font-family:var(--mono);margin:.4rem 0;}
-table.bm{border-collapse:separate;border-spacing:.5rem .15rem;border-left:2px solid var(--violet);border-right:2px solid var(--violet);border-radius:8px;font-family:var(--mono);}
-table.bm td{text-align:center;min-width:1.6rem;}
+.round{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem 1.1rem;margin:2.2rem 0 .3rem;padding-bottom:.55rem;border-bottom:1px solid var(--edge);font-weight:700;font-size:1.1rem;color:var(--violet);}
+.round em{font-style:normal;font-weight:500;font-size:.78rem;color:var(--muted);font-family:var(--mono);}
+.round.final{color:var(--aqua);}
+.timeline{margin:.9rem 0 1rem .9rem;padding-left:2.4rem;border-left:1px solid var(--violet);}
+.node{position:relative;padding:.1rem 0 1.6rem;}
+.badge{position:absolute;left:-3.35rem;top:0;width:1.9rem;height:1.9rem;border-radius:6px;background:var(--bg);border:1px solid var(--violet);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.75rem;color:#CFC4FF;}
+.card{padding:0;}
+.ttl{font-weight:700;font-size:1rem;}
+.note{color:var(--muted);font-size:.88rem;margin:.15rem 0 .85rem;max-width:46rem;}
+.row{display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start;}
+.grid{display:inline-grid;grid-template-columns:repeat(4,2.6rem);gap:.3rem;}
+.cell{height:2.4rem;border-radius:4px;background:#10132b;border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.9rem;}
+.cell.changed{background:var(--amber);color:#0B0D1C!important;border-color:var(--amber);animation:pop .35s ease both;}
+.cell.keycell{border-color:var(--violet);color:#CFC4FF;}
+@keyframes pop{0%{transform:scale(.85);}100%{transform:scale(1);}}
+table.keys{border-collapse:collapse;border:none!important;width:100%;font-family:var(--mono);font-size:.82rem;}
+table.keys th,table.keys td{border:none!important;border-bottom:1px solid var(--edge)!important;background:transparent!important;padding:.45rem .7rem .45rem 0;text-align:left;white-space:nowrap;}
+table.keys th{color:var(--aqua);font-weight:500;}
+.eq{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;font-family:var(--mono);margin:.45rem 0;}
+table.bm{border-collapse:separate;border-spacing:.5rem .15rem;border-left:2px solid var(--violet);border-right:2px solid var(--violet);border-radius:4px;font-family:var(--mono);}
+table.bm td,table.bm tr{border:none!important;background:transparent!important;}
+table.bm td{text-align:center;min-width:1.6rem;padding:.1rem .3rem;}
 table.bm.res td{color:var(--aqua);}
-@media (max-width:640px){.grid{grid-template-columns:repeat(4,2.2rem);}.cell{height:2.1rem;font-size:.75rem;}.timeline{margin-left:.6rem;padding-left:1.8rem;}.badge{left:-2.9rem;}}
+@media (max-width:640px){.grid{grid-template-columns:repeat(4,2.2rem);}.cell{height:2.1rem;font-size:.75rem;}.timeline{margin-left:.6rem;padding-left:1.8rem;}.badge{left:-2.75rem;}.row{gap:1.2rem;}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 </style>
 """
@@ -85,17 +108,18 @@ HERO = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope&family=Fira+Code&display=swap');
 body{margin:0;background:transparent;font-family:'Manrope',sans-serif;overflow:hidden}
-.w{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
-h1{font-family:'Unbounded',sans-serif;font-size:clamp(2rem,6vw,3.5rem);margin:0 0 .6rem;white-space:nowrap;background:linear-gradient(100deg,#ECEEFF,#B7A6FF 55%,#3BE8D0);-webkit-background-clip:text;background-clip:text;color:transparent}
-p{margin:0;max-width:29rem;color:#A9AFDB;line-height:1.55}
-#g{display:grid;grid-template-columns:repeat(4,3rem);gap:.4rem;padding:.9rem;border-radius:20px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);box-shadow:0 0 60px rgba(138,108,255,.25)}
-#g div{height:3rem;border-radius:11px;display:flex;align-items:center;justify-content:center;font:.92rem 'Fira Code',monospace;background:#10132b;color:#FFC463}
-#g div.ok{color:#0B0D1C;background:linear-gradient(135deg,#3BE8D0,#8A6CFF);box-shadow:0 0 16px rgba(59,232,208,.35)}
-small{display:block;text-align:center;margin-top:.5rem;color:#7b82b5;font-size:.75rem}
+.w{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;flex-wrap:wrap;padding:.4rem 0 1.6rem;border-bottom:1px solid rgba(255,255,255,.1);}
+h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.9rem,5vw,3rem);line-height:1.05;margin:0 0 1rem;white-space:nowrap; color:linear-gradient(to bottom, #00F5FF 0%, #A855F7 100%)}
+h1#t {font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.05; margin: 0 0 1rem; white-space: nowrap; background-image: linear-gradient(180deg,#00F5FF 0%,#A855F7 100%); color: transparent !important; -webkit-text-fill-color: transparent !important; -webkit-background-clip: text !important; background-clip: text !important; display: inline-block;}
+p{margin:0;max-width:28rem;color:#A9AFDB;line-height:1.6;font-size:.98rem}
+#g{display:grid;grid-template-columns:repeat(4,2.8rem);gap:.3rem;cursor:pointer}
+#g div{height:2.8rem;border-radius:4px;display:flex;align-items:center;justify-content:center;font:.88rem 'Fira Code',monospace;background:#10132b;color:#FFC463;border:1px solid rgba(255,255,255,.1)}
+#g div.ok{color:#3BE8D0;border-color:rgba(59,232,208,.45)}
+small{display:block;margin-top:.55rem;color:#7b82b5;font:.75rem 'Fira Code',monospace}
 @media (max-width:560px){p{display:none}#g{grid-template-columns:repeat(4,2.4rem)}#g div{height:2.4rem;font-size:.78rem}}
 </style>
 <div class="w"><div><h1 id="t">Cipher Lab</h1><p>Encrypt with AES-128 or the Hill cipher, then follow every byte and every matrix on its way to the result.</p></div>
-<div><div id="g"></div><small>a real AES block · click to replay</small></div></div>
+<div><div id="g"></div><small>A real AES block. Click to replay.</small></div></div>
 <script>
 var F="29c3505f571420f6402299b31a02d73a".match(/../g), g=document.getElementById('g'), t=document.getElementById('t'), cells=[], T="Cipher Lab", G="0123456789abcdef#%&@";
 for(var i=0;i<16;i++){var d=document.createElement('div');g.appendChild(d);cells.push(d);}
@@ -126,8 +150,12 @@ def show(h):
     st.markdown(h, unsafe_allow_html=True)
 
 
-def section(n, title):
-    show('<div class="sec"><b>%s</b>%s</div>' % (n, esc(title)))
+def section(title):
+    show('<div class="sec">%s</div>' % esc(title))
+
+
+def control_label(text):
+    show('<div class="lbl">%s</div>' % esc(text))
 
 
 def grid(state, changed=(), key=False):
@@ -164,9 +192,11 @@ def aes_nodes(block, stages, is_encrypt):
         label = "Initial transformation" if stage == "Initial" else stage
         if stage == "Round 10":
             label += " · final round (no %sMixColumns)" % ("" if is_encrypt else "Inv")
-        out += '<div class="round%s">%s</div>' % (" final" if stage == "Round 10" else "", esc(label))
+        stage_steps = [s for s in block["steps"] if s["stage"] == stage]
+        operations = ", ".join(s["name"].split(" (")[0] for s in stage_steps)
+        out += '<div class="round%s">%s<em>%s</em></div>' % (" final" if stage == "Round 10" else "", esc(label), esc(operations))
         nodes = []
-        for s in [s for s in block["steps"] if s["stage"] == stage]:
+        for s in stage_steps:
             count += 1
             body = '<div class="row"><div><div class="cap">State after this step</div>%s</div>' % grid(s["state"], s["changed"])
             if s["key"] is not None:
@@ -193,7 +223,7 @@ def aes_key_nodes(result):
 
 
 def explain_aes(result, is_encrypt):
-    section("↳", "Step-by-step timeline")
+    section("Step-by-step timeline")
     index = 0
     if len(result["blocks"]) > 1:
         labels = ["Block %d (%s…)" % (i + 1, aes.bytes_to_hex(b["input"])[:12]) for i, b in enumerate(result["blocks"])]
@@ -213,7 +243,7 @@ def explain_aes(result, is_encrypt):
 
 # ---------------------------------------------------------------- Hill explanation
 def explain_hill(res):
-    section("↳", "Step-by-step timeline")
+    section("Step-by-step timeline")
     size, matrix, info = res["size"], res["matrix"], res["key_info"]
     encrypt = res["mode"] == "encrypt"
     chips = lambda text, nums: "".join('<span class="chip">%s=%d</span>' % (esc(c), n) for c, n in zip(text, nums))
@@ -271,21 +301,21 @@ def verify(algo, op, text, key_text, matrix, result):
 # ---------------------------------------------------------------- result
 def render_result(saved):
     res, algo, op = saved["result"], saved["algo"], saved["op"]
-    chips = ["<span class='chip'>%s</span>" % esc(algo), "<span class='chip'>%s</span>" % op]
+    meta = ["<span>%s</span>" % esc(algo), "<span>%s</span>" % op]
     if algo.startswith("AES"):
-        chips.append("<span class='chip'>ECB · PKCS#7</span><span class='chip'>%d block(s)</span>" % len(res["blocks"]))
+        meta.append("<span>ECB, PKCS#7</span><span>%d block(s)</span>" % len(res["blocks"]))
         if op == "Encrypt":
-            chips.append("<span class='chip'>padding: %d byte(s)</span>" % res["pad_length"])
+            meta.append("<span>padding: %d byte(s)</span>" % res["pad_length"])
     else:
-        chips.append("<span class='chip'>%dx%d key</span>" % (res["size"], res["size"]))
+        meta.append("<span>%dx%d key</span>" % (res["size"], res["size"]))
         if op == "Encrypt" and res["pad_count"]:
-            chips.append("<span class='chip'>padding: %d × X</span>" % res["pad_count"])
-    chips.append("<span class='chip ok'>✓ verified by the reverse operation</span>" if saved["verified"]
-                 else "<span class='chip'>⚠ reverse check failed</span>")
-    section("✓", "Result")
-    show('<div class="result"><div class="cap">Original input</div><div class="mono">%s</div>%s'
-         '<div class="cap" style="margin-top:.6rem">%s (use the copy icon below)</div></div>'
-         % (esc(saved["input"]), "".join(chips), "Ciphertext" if op == "Encrypt" else "Decrypted plaintext"))
+            meta.append("<span>padding: %d x X</span>" % res["pad_count"])
+    meta.append("<span class='ok'>Verified by the reverse operation</span>" if saved["verified"]
+                else "<span class='bad'>Reverse check failed</span>")
+    section("Result")
+    show('<div class="result"><div class="meta">%s</div><div class="cap">Original input</div><div class="mono">%s</div>'
+         '<div class="cap" style="margin-top:.9rem">%s (copy it with the icon in the box below)</div></div>'
+         % ("".join(meta), esc(saved["input"]), "Ciphertext" if op == "Encrypt" else "Decrypted plaintext"))
     st.code(res["output"], language=None)
     if algo.startswith("AES") and op == "Encrypt":
         st.caption("The same ciphertext in Base64:")
@@ -300,21 +330,21 @@ def render_result(saved):
 
 # ---------------------------------------------------------------- page
 def main():
-    components.html(HERO, height=290)
+    components.html(HERO, height=268)
     a, b = st.columns(2)
     with a:
-        section(1, "Algorithm")
+        control_label("Algorithm")
         algo = st.radio("Algorithm", ["AES (10 Rounds)", "Hill Cipher"], horizontal=True, label_visibility="collapsed")
     with b:
-        section(2, "Operation")
+        control_label("Operation")
         op = st.radio("Operation", ["Encrypt", "Decrypt"], horizontal=True, label_visibility="collapsed")
 
-    section(3, "Input")
+    section("Input")
     is_aes = algo.startswith("AES")
     label = "Plaintext" if op == "Encrypt" else "Ciphertext"
     size = 2
     if not is_aes:  # outside the form, because changing the size changes the form itself
-        size = st.selectbox("Key matrix size", [2, 3, 4], format_func=lambda s: "%dx%d" % (s, s), key="hill_size")
+        size = st.selectbox("Key matrix size", [2, 3], format_func=lambda s: "%dx%d" % (s, s), key="hill_size")
 
     # Everything inside the form is sent together when the button is pressed. This avoids the classic
     # Streamlit problem where a click right after typing is lost because the field had not committed yet.
@@ -328,8 +358,7 @@ def main():
         else:
             text = st.text_area(label + " (letters only)", value="HELP" if op == "Encrypt" else "", key="hill_" + op, height=100,
                                 placeholder="Letters A-Z. Spaces and punctuation are removed.")
-            defaults = {2: [[3, 3], [2, 5]], 3: [[6, 24, 1], [13, 16, 10], [20, 17, 15]],
-                        4: [[2, 1, 0, 0], [1, 1, 0, 0], [0, 0, 3, 2], [0, 0, 1, 1]]}
+            defaults = {2: [[3, 3], [2, 5]], 3: [[6, 24, 1], [13, 16, 10], [20, 17, 15]]}
             st.markdown("**Key matrix** (whole numbers; must be invertible modulo 26)")
             matrix = []
             for i in range(size):
@@ -337,7 +366,7 @@ def main():
                 matrix.append([cols[j].number_input("k%d%d" % (i, j), value=defaults[size][i][j], step=1, format="%d",
                                                     key="hill_%d_%d_%d" % (size, i, j), label_visibility="collapsed")
                                for j in range(size)])
-        submitted = st.form_submit_button("🔐 " + op, type="primary")
+        submitted = st.form_submit_button(op, type="primary")
 
     if submitted:
         try:
